@@ -1,0 +1,2 @@
+{"ts": "2026-11-27T18:32:55Z", "step": "start", "tool": "lifecycle", "input": "fixture=test-failure", "decision": "run started", "output": "", "kill_switch": "triggered"}
+{"ts": "2026-11-27T18:32:55Z", "step": "kill", "tool": "lifecycle", "input": "", "decision": "STOPPED", "output": "kill switch triggered (kill_switch): KILL file present at KILL", "kill_switch": "triggered"}

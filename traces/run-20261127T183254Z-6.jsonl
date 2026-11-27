@@ -1,0 +1,7 @@
+{"ts": "2026-11-27T18:32:54Z", "step": "start", "tool": "lifecycle", "input": "fixture=broken", "decision": "run started", "output": "", "kill_switch": "armed"}
+{"ts": "2026-11-27T18:32:54Z", "step": "fetch", "tool": "github.fetch_ci_log", "input": "fixture=broken", "decision": "", "output": "CI log fetched: 296 chars, run mock-run-broken, PR #42", "kill_switch": "armed"}
+{"ts": "2026-11-27T18:32:54Z", "step": "fetch", "tool": "github.fetch_pr_diff", "input": "diff for fixture=broken", "decision": "", "output": "PR diff fetched: 75 chars (pr-diff-empty.diff)", "kill_switch": "armed"}
+{"ts": "2026-11-27T18:32:54Z", "step": "screen", "tool": "guardrails.screen", "input": "injection + secrets screen on CI log", "decision": "", "output": "screen clean=True, findings=0, secret_hits=0", "kill_switch": "armed"}
+{"ts": "2026-11-27T18:32:54Z", "step": "screen", "tool": "guardrails.screen", "input": "injection + secrets screen on PR diff", "decision": "", "output": "screen clean=True, findings=0, secret_hits=0", "kill_switch": "armed"}
+{"ts": "2026-11-27T18:32:54Z", "step": "classify", "tool": "classify.classify", "input": "classify broken", "decision": "", "output": "unknown (low) — None:None", "kill_switch": "armed"}
+{"ts": "2026-11-27T18:32:54Z", "step": "propose", "tool": "propose.post_pr_comment", "input": "structured stop comment", "decision": "unknown", "output": "pr_comment recorded (mock, not posted): BuildBreaker: stopped without a fix", "kill_switch": "armed"}
