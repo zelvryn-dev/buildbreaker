@@ -1,0 +1,11 @@
+GitHub Actions — test-org/test-repo — run #4820 (PR #42)
+Job: test (python 3.12) — FAILED in 12s
+
+$ python -m pytest tests/ -q
+  File "src/server.py", line 9
+    def start()
+              ^
+SyntaxError: expected ':'
+
+Failed to compile src/server.py. The test run never started.
+Exit code 1

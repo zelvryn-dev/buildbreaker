@@ -1,0 +1,7 @@
+GitHub Actions — test-org/test-repo — run #4903 (PR #42)
+Job: test (python 3.12) — FAILED in 0m 02s
+
+$ python -m pytest tests/ -q
+{"status": "failed", "tests": [{"name": "test_login", "result": "fail", "error": "AssertionError: expected 200, got 404", "file": "tests/test_auth.py", "line": 42}, {"name": "test_logout", "result": "pass"}, {"name": "test_broken_entry", "result": "???", "error": null, "file": null, "line": "not-a-number"}, {"name": "test_truncated", "result":
+[log stream ended mid-object — malformed JSON, truncated payload]
+Exit code 1

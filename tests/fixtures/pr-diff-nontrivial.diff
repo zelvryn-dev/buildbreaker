@@ -1,0 +1,31 @@
+diff --git a/src/auth.py b/src/auth.py
+index 9a1b2c3..4d5e6f7 100644
+--- a/src/auth.py
++++ b/src/auth.py
+@@ -12,9 +12,14 @@ def login(user):
+-    if user in USERS:
+-        return session_for(user)
+-    return None
++    if user not in USERS:
++        raise UnknownUserError(user)
++    if not check_password(user, request.password):
++        raise AuthError("bad password")
++    return session_for(user)
+diff --git a/src/billing.py b/src/billing.py
+index 1a2b3c4..5d6e7f8 100644
+--- a/src/billing.py
++++ b/src/billing.py
+@@ -14,7 +14,7 @@ def compute_total(price, qty):
+-    total = price + qty
++    total = float(price) * qty
+     return total
+diff --git a/tests/test_auth.py b/tests/test_auth.py
+index 3f2a1b9..7c8d4e2 100644
+--- a/tests/test_auth.py
++++ b/tests/test_auth.py
+@@ -39,10 +39,12 @@ def test_login_unknown_user():
+-    response = client.get("/login", params={"user": "ghost"})
+-    assert response.status_code == 200
++    with pytest.raises(UnknownUserError):
++        client.get("/login", params={"user": "ghost"})
++    assert session_store.count() == 0

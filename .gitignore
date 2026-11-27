@@ -1,0 +1,28 @@
+# BuildBreaker — .gitignore
+# (Skeleton, prepared before kickoff. Copied into the submission repo at kickoff.)
+
+# Environment / secrets — NEVER commit a real .env
+.env
+.env.local
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+
+# Raw (unredacted) traces — only redacted traces in traces/ are committed
+traces/raw/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

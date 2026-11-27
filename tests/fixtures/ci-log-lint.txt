@@ -1,0 +1,14 @@
+GitHub Actions — test-org/test-repo — run #4813 (PR #42)
+Job: lint (python 3.12) — FAILED in 24s
+
+$ ruff check src/ tests/
+src/utils.py:3:1: F401 'os' imported but unused
+src/utils.py:3:1: F401 `os` imported but unused
+Found 1 error.
+
+$ ruff format --check src/ tests/
+1 file would be reformatted, 3 files already formatted.
+src/utils.py:3:1: F401 'os' imported but unused
+
+Lint failed: unused import in src/utils.py:3
+Exit code 1

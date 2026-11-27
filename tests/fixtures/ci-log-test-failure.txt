@@ -1,0 +1,25 @@
+GitHub Actions — test-org/test-repo — run #4812 (PR #42)
+Job: test (python 3.12) — FAILED in 1m 12s
+
+$ python -m pytest tests/ -q
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-8.3.4
+collected 14 items
+
+tests/test_auth.py::test_login_unknown_user FAILED                     [  7%]
+tests/test_auth.py::test_login_valid_user PASSED                      [ 14%]
+tests/test_auth.py::test_logout PASSED                              [ 21%]
+...
+=========================== short test summary info ============================
+FAILED tests/test_auth.py::test_login_unknown_user - AssertionError: expected 200, got 404
+============================ 1 failed, 13 passed in 1.02s =====================
+
+________________________________ test_login_unknown_user _________________________________
+tests/test_auth.py:42: in test_login_unknown_user
+    def test_login_unknown_user():
+>       assert response.status_code == 200
+E       AssertionError: expected 200, got 404
+E       assert 404 == 200
+
+tests/test_auth.py:42: AssertionError
+Exit code 1

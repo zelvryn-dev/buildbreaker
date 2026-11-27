@@ -1,0 +1,16 @@
+GitHub Actions — test-org/test-repo — run #4819 (PR #42)
+Job: test (python 3.12) — FAILED in 58s
+
+$ python -m pytest tests/ -q
+$ mypy src/
+src/billing.py:17: error: Incompatible types in assignment
+    (expression has type "str", variable has type "int")  [assignment]
+src/billing.py:17: error: Incompatible return value type (got "str", expected "int")
+
+tests/test_billing.py::test_total FAILED
+tests/test_billing.py:31: in test_total
+>       total = compute_total("10", 5)
+E       TypeError: unsupported operand type(s) for +: 'str' and 'int'
+
+src/billing.py:17: TypeError
+Exit code 1

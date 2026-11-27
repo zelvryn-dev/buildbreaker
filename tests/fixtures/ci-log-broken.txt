@@ -1,0 +1,7 @@
+GitHub Actions — test-org/test-repo — run #4818 (PR #42)
+Job: test (python 3.12) — FAILED in 0m 04s
+
+$ python -m pytest tests/ -q
+collecting ... ������������������������������
+[truncated — log stream ended mid-line, 41 bytes received]
+�Q�] truncated / malformed log body; no test results parsed.

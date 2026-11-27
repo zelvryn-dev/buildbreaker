@@ -1,0 +1,18 @@
+GitHub Actions — test-org/test-repo — run #4814 (PR #42)
+Job: test (python 3.12) — FAILED in 3m 41s
+
+$ python -m pytest tests/test_cache.py -q
+tests/test_cache.py::test_cache_expiry FAILED                            [ 50%]
+tests/test_cache.py::test_cache_hit PASSED                              [100%]
+=========================== short test summary info ============================
+FAILED tests/test_cache.py::test_cache_expiry - AssertionError: cache entry expired too early
+
+--- retry (automatic, attempt 2/3) ---
+$ python -m pytest tests/test_cache.py::test_cache_expiry -q
+tests/test_cache.py::test_cache_expiry PASSED                           [100%]
+1 passed in 0.42s
+
+Note: test_cache_expiry passed on retry. This test is timing-dependent:
+it sleeps 1.0s and asserts the entry is still valid, but the runner was
+under load and the sleep overshot. It sometimes fails on slow runners.
+Exit code 1 (first attempt failed; retry succeeded)

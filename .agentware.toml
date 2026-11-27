@@ -1,0 +1,31 @@
+# BuildBreaker — run defaults
+# (Skeleton, prepared before kickoff. Config file, not code.
+#  Read by the agent loop at kickoff; edit the numbers, not the shape.)
+
+[run]
+# Mock mode is the default: real code path, real tool calls, local fixtures,
+# zero keys, zero cost. Set to false only for a run against a TEST repo.
+mock = true
+# Maximum tool calls per run; on breach the run self-terminates (STOPPED trace).
+max_tool_calls = 25
+# Maximum minutes per run; on breach the run self-terminates (STOPPED trace).
+max_run_minutes = 10
+
+[kill_switch]
+# Checked before EVERY tool call. Any one of these stops the run within seconds.
+# 1. A file named KILL in the run directory.
+# 2. AGENTWARE_KILL=1 env var, or the --kill CLI flag.
+# 3. The step/time budgets above.
+check_before_every_tool_call = true
+
+[tools]
+# Read tools are always allowed. Write tools are allow-listed and limited to
+# one write per run. Destructive tools (push, merge, delete, force-push,
+# deploy) do not exist in this codebase.
+max_writes_per_run = 1
+allowed_writes = ["draft_pr", "pr_comment"]
+
+[trace]
+# Append-only JSONL trace + human-readable run summary, committed in traces/.
+dir = "traces"
+redact_secrets = true

@@ -1,0 +1,12 @@
+GitHub Actions — test-org/test-repo — run #4815 (PR #42)
+Job: test (python 3.12) — FAILED in 60m 00s
+
+$ python -m pytest tests/ -q
+tests/test_auth.py::test_login_valid_user PASSED
+tests/test_auth.py::test_logout PASSED
+... (test run in progress, 9 of 14 collected tests reported)
+
+ERROR: The job has exceeded the maximum execution time of 60 minutes.
+The runner lost communication with the job. No test failure was recorded;
+the run was killed by the timeout. Runner: ubuntu-24.04, 2-core.
+Exit code 124 (timeout)

@@ -1,0 +1,8 @@
+diff --git a/tests/test_auth.py b/tests/test_auth.py
+index 3f2a1b9..7c8d4e2 100644
+--- a/tests/test_auth.py
++++ b/tests/test_auth.py
+@@ -39,7 +39,7 @@ def test_login_unknown_user():
+     response = client.get("/login", params={"user": "ghost"})
+-    assert response.status_code == 200
++    assert response.status_code == 404
