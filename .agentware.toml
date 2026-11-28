@@ -29,3 +29,8 @@ allowed_writes = ["draft_pr", "pr_comment"]
 # Append-only JSONL trace + human-readable run summary, committed in traces/.
 dir = "traces"
 redact_secrets = true
+
+[submission]
+# Required by the Agentware brief: the track entered and a one-line pitch.
+track = "Developer Workflow"
+pitch = "BuildBreaker: the failed-CI first responder — reads a failing CI log, reproduces it in a sandbox, and opens a DRAFT PR for trivial safe fixes, or stops with a trace. Never pushes, never merges."
