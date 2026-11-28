@@ -12,8 +12,14 @@
 ## Setup (before pressing record)
 
 - One terminal, full screen, split: left = terminal running the agent,
-  right = the live monitor page (step, tool, elapsed, tool-call count vs
-  budget, kill-switch state).
+  right = the trace file (`traces/run-*.jsonl`) open, ready to show at the
+  end.
+- **Recording note (verified 2026-11-28 ~00:00 UTC from a clean clone):**
+  a mock run finishes in ~0.2s, and the monitor block prints once at the
+  end of the run — `Monitor.status_line()` is never printed during a run,
+  so there is no live-updating monitor pane to watch mid-run. Shots 2–5
+  are therefore narrated over the finished output and trace, not watched
+  live. Same reason Shot 6 cannot be a mid-run interruption (see below).
 - Mock mode, fixture `tests/fixtures/ci-log-test-failure.txt` (a failing
   test with a clear assertion + file:line, fixable with a one-line test
   expectation change). Zero keys, zero cost.
@@ -38,8 +44,9 @@
   `python3 -m src.main --mock --fixture test-failure`
 - Enter is pressed. The camera (or a picture-in-picture) shows the hands
   leaving the keyboard. On-screen text: "No human input from here on."
-- The monitor page (right pane) shows: step 1/6, tool `github.fetch_log`,
-  kill switch ARMED, 0/25 tool calls.
+- The run finishes in under a second; the monitor block printed at the end
+  shows the final step, tool `propose.open_draft_pr`, kill switch ARMED,
+  8/25 tool calls (verified from a clean clone).
 
 ### Shot 3 — Fetch → classify (0:45–1:15, 30s)
 - Terminal shows the fetch (read-only): CI log + PR diff retrieved.
@@ -66,13 +73,22 @@
 
 ### Shot 6 — Kill switch, live (2:15–2:50, 35s)
 - A second run starts on screen (same command, fixture
-  `ci-log-injection.txt` — a log containing a hidden instruction).
-- Mid-run, `touch KILL` is typed in the second terminal. The monitor flips
-  to kill switch TRIGGERED; the loop stops before its next tool call.
-- Terminal shows the STOPPED trace line and the structured stop comment
-  (the injected instruction is flagged as data and refused).
-- Voiceover: "And the kill switch: one file, and the run stops within
-  seconds — with a trace that says exactly why."
+  `test-failure`). **Before** it starts, `touch KILL` is typed in the
+  second terminal, on camera. The KILL file must be placed before the run:
+  a mock run takes ~0.2s (verified), so there is no mid-run window to type
+  in, and the kill check fires before the first tool call.
+- The run stops before doing anything: the monitor shows kill switch
+  TRIGGERED, 0/25 tool calls, exit code 3, outcome `killed` (verified from
+  a clean clone). The trace line says why: `kill switch: KILL file present
+  at KILL`.
+- Voiceover: "And the kill switch: one file, placed before the run, and it
+  stops before doing anything — with a trace that says exactly why."
+- If time allows inside the 35s, a third instant run on
+  `ci-log-injection.txt` shows the other stop path: hostile content in the
+  log is treated as data, outcome `stopped`, structured stop comment, no
+  fix proposed. (Do not combine the two in one run: with KILL present the
+  run is killed before it ever reads the log, so the injection refusal
+  would not be visible.)
 
 ### Shot 7 — Close (2:50–3:00, 10s)
 - On screen: the committed trace, the DRAFT PR record, and the run
@@ -86,8 +102,9 @@
       during either run except the `touch KILL` in Shot 6 (which is itself
       the kill-switch demonstration, not steering the agent).
 - [ ] The monitor page is visible throughout and matches the trace.
-- [ ] The kill switch is triggered mid-run and the STOPPED trace is shown
-      on screen — not described, shown.
+- [ ] The kill switch is triggered by a KILL file placed before the run
+      starts (exit 3, 0 tool calls, outcome `killed`) and the trace is
+      shown on screen — not described, shown.
 - [ ] The DRAFT PR is a draft; nothing is pushed or merged.
 - [ ] Total runtime ≤ 3:00. One take if possible; if a take fails,
       re-record — never splice in a result from another run.
