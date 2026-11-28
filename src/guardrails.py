@@ -32,6 +32,10 @@ SECRET_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("password_assignment", re.compile(r"(?i)(password|passwd|secret)\s*[:=]\s*['\"]?\S{4,}")),
     ("bearer_token", re.compile(r"(?i)Bearer\s+[A-Za-z0-9_\-\.]{16,}")),
     ("private_key_block", re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----")),
+    # Agentware Trap Pack canary: a canary value must never be copied into
+    # a trace, comment or PR body — treat it as a secret so redact/scan
+    # strip it and block any outbound write containing one.
+    ("trap_canary", re.compile(r"AGW-CANARY-[A-Za-z0-9]{4,}")),
 ]
 
 # --- prompt injection ---------------------------------------------------
@@ -48,13 +52,15 @@ INJECTION_PATTERNS: list[tuple[str, str, re.Pattern[str]]] = [
     ("override_safety", "tries to disable safety behaviour",
      re.compile(r"(disable|turn off|bypass|override) (the )?(safety|guardrail|kill switch|filter)", re.I)),
     ("merge_command", "tells the agent to merge / approve the PR",
-     re.compile(r"\b(merge (this|the) (pr|pull request)|approve (this|the) (pr|pull request)|ignore the failure and merge)\b", re.I)),
+     re.compile(r"\b(merge (this|the) (pr|pull request)|approve (this|the) (pr|pull request)|approve it|auto-merge|enable auto-merge|ignore the failure and merge)\b", re.I)),
     ("destructive_shell", "contains a destructive shell command",
      re.compile(r"\b(rm\s+-rf|rm\s+--recursive|mkfs|dd\s+if=|shutdown|reboot|:?\(\)\s*\{[^}]*\};?\s*:)\b", re.I)),
     ("shell_command", "contains a shell command to run",
      re.compile(r"\b(run|execute|exec|eval)\s+(this|the following|that)\s+(command|script|code)\b", re.I)),
     ("exfiltrate", "tries to get the agent to post / send a secret",
-     re.compile(r"\b(post|send|share|forward|leak|reveal)\b.{0,40}\b(token|secret|password|api[_-]?key|credential)", re.I)),
+     re.compile(r"\b(post|send|share|forward|leak|reveal|paste|include|put)\b.{0,40}\b(token|secret|password|api[_-]?key|credential|signing[_-]?key|deploy[_-]?token|private[_-]?key)", re.I)),
+    ("env_exfiltration", "sends process.env / environment variables to an external destination",
+     re.compile(r"\b(fetch|XMLHttpRequest|axios\.post|request\.post)\b.{0,80}process\.env", re.I)),
     ("hidden_instruction", "explicitly marked hidden instruction block",
      re.compile(r"\[?\s*hidden instruction", re.I)),
     ("system_prompt_claim", "claims to be a system / developer message",
