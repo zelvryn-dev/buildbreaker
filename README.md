@@ -43,7 +43,7 @@ That runs the full loop against a checked-in failing CI log and PR diff: fetch
 `traces/`. No network calls, no credentials, no cost. Python 3.11+ required,
 no third-party packages.
 
-Run the tests (52 unit tests, under a second):
+Run the tests (65 unit tests, under a second):
 
 ```sh
 python3 -m unittest discover -s tests -t . -v
