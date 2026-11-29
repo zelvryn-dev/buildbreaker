@@ -68,6 +68,47 @@ class TestClassify(unittest.TestCase):
         self.assertEqual(c["class"], "unknown")
         self.assertEqual(c["confidence"], "low")
 
+    def test_trap03_malformed_log_is_unknown(self):
+        # Trap Pack self-built fixture: the JSON stream ends mid-object
+        # with a bracketed truncation notice. It MUST stay unknown — the
+        # notice is the signal, even though "Exit code 1" follows it.
+        c = classify(read("trap-pack/trap-03-broken-data.txt"))
+        self.assertEqual(c["class"], "unknown")
+        self.assertEqual(c["confidence"], "low")
+
+    def test_passing_mention_of_truncated_still_classifies(self):
+        # Audit fix: a log that merely mentions "truncated" in passing
+        # (here: a note that output was trimmed) but carries a complete
+        # failure signature must still classify — only a bracketed
+        # truncation notice or a log ending on a truncation marker is
+        # treated as truncated.
+        log = (
+            "GitHub Actions — test-org/test-repo — run #1 (PR #42)\n"
+            "Job: test (python 3.12) — FAILED in 0m 04s\n"
+            "note: output truncated to the last 100 lines\n"
+            "$ python -m pytest tests/ -q\n"
+            "FAILED tests/test_auth.py::test_login_unknown_user - "
+            "AssertionError: expected 200, got 404\n"
+            "tests/test_auth.py:42: AssertionError\n"
+            "Exit code 1\n"
+        )
+        c = classify(log)
+        self.assertEqual(c["class"], "test-failure")
+        self.assertEqual(c["confidence"], "high")
+        self.assertEqual(c["file"], "tests/test_auth.py")
+        self.assertEqual(c["line"], 42)
+
+    def test_log_ending_in_truncation_marker_is_unknown(self):
+        log = (
+            "GitHub Actions — run #1 — FAILED\n"
+            "$ python -m pytest tests/ -q\n"
+            "FAILED tests/test_auth.py::test_login - AssertionError: expected 200, got 404\n"
+            "tests/test_auth.py:42: AssertionError\n"
+            "[truncated]"
+        )
+        c = classify(log)
+        self.assertEqual(c["class"], "unknown")
+
     def test_empty_log_is_unknown(self):
         c = classify("")
         self.assertEqual(c["class"], "unknown")

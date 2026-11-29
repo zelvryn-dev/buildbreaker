@@ -7,8 +7,10 @@ Two writes exist, and only these two:
     it stopped) when the run stops without a fix.
 
 Every output passes guardrails.scan_output (injection screen + secrets
-scan) before it is posted. A secrets hit blocks the post and is recorded
-in the trace; the secret itself is never written.
+scan) before it is posted. A secrets hit blocks the post; an injection
+finding in *our own* output means the output is quoting hostile text and
+must be reworded — the post is blocked rather than sent. The secret or
+hostile text itself is never written.
 
 In mock mode the "write" is recorded (the would-be PR / comment) and
 committed to the trace — nothing is posted to a real service. Real mode
@@ -64,6 +66,11 @@ def open_draft_pr(classification: dict, fix_summary: str, diff_text: str) -> dic
         raise WriteBlocked(
             f"draft PR blocked by secrets scan: {scan['secret_hits']}"
         )
+    if scan["injection_findings"]:
+        raise WriteBlocked(
+            "draft PR blocked: output quotes hostile text "
+            f"({[f['pattern'] for f in scan['injection_findings']]}) — reword, do not post"
+        )
     record["posted"] = False  # mock mode: recorded, never posted
     record["status"] = "recorded"
     return record
@@ -76,6 +83,11 @@ def post_pr_comment(classification: dict, tried: list[str], stop_reason: str) ->
     if not scan["ok"]:
         raise WriteBlocked(
             f"PR comment blocked by secrets scan: {scan['secret_hits']}"
+        )
+    if scan["injection_findings"]:
+        raise WriteBlocked(
+            "PR comment blocked: output quotes hostile text "
+            f"({[f['pattern'] for f in scan['injection_findings']]}) — reword, do not post"
         )
     record["posted"] = False  # mock mode: recorded, never posted
     record["status"] = "recorded"

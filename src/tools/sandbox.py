@@ -1,9 +1,17 @@
 """tools/sandbox.py — reproduce the failure in a sandbox.
 
 Replays the failing step in a temp directory via a real subprocess — never
-on the host repo, never with network access, never with secrets in the
-environment. Returns reproduced / not-reproduced / could-not-reproduce,
-plus the evidence (exit code, failing output excerpt).
+on the host repo, never with secrets in the environment. The repro program
+is generated from classification evidence (expected vs actual, file:line),
+never from log text, and contains no network calls. The environment is
+scrubbed (PATH/HOME only, no secrets, no proxy).
+
+Note: there is no OS-level network isolation (no namespace/firewall) — the
+guarantee is that no network call exists in the code the sandbox runs.
+Network isolation was evaluated and rejected as non-portable: it needs
+root / CAP_SYS_ADMIN (``unshare -n``) and would break on a judge's
+machine. Returns reproduced / not-reproduced / could-not-reproduce, plus
+the evidence (exit code, failing output excerpt).
 
 The reproduction is a real execution, not a scripted printout: the sandbox
 writes a small repro program derived from the classification evidence into

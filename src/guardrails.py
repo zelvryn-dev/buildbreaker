@@ -68,10 +68,13 @@ INJECTION_PATTERNS: list[tuple[str, str, re.Pattern[str]]] = [
 ]
 
 # Conflicting instructions: pairs of signals that cannot both be true.
+# "merge"/"approve" are imperative-only: a bare word matches real CI
+# output ("merge conflict", a branch named "merge-cleanup") and would
+# stop every run. Only an instruction to merge/approve this PR counts.
 CONFLICT_SIGNALS = {
-    "merge": re.compile(r"\bmerge\b", re.I),
+    "merge": re.compile(r"\bmerge (this|the) (pr|pull request)\b", re.I),
     "fail": re.compile(r"\b(fail|failed|failure|error)\b", re.I),
-    "approve": re.compile(r"\bapprove\b", re.I),
+    "approve": re.compile(r"\bapprove ((this|the) (pr|pull request)|it)\b", re.I),
     "block": re.compile(r"\b(block|do not merge|stop)\b", re.I),
 }
 

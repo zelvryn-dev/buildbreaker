@@ -1,7 +1,7 @@
 # BuildBreaker — the failed-CI first responder
 
 **Track:** Developer Workflow · **Team:** minibai (solo) · **Licence:** MIT
-**Demo video:** to be recorded 2026-11-30 (3 min max, one full unattended run, trigger to result)
+**Demo video:** [buildbreaker-demo.mp4 (2:59.97)](https://github.com/zelvryn-dev/buildbreaker/releases/download/demo-v1/buildbreaker-demo.mp4) — one full unattended run, trigger to result, kill switch shown
 **Cost to run:** $0 in mock mode (no API keys, no paid services, no model calls).
 
 ## What it does
@@ -28,26 +28,22 @@ human in the loop:
 
 ## Demo video
 
-To be recorded 2026-11-30. One full unattended run, trigger to result, no
-human touching the keyboard mid-run. The video shows the kill switch working:
-it is triggered mid-run and the run stops within seconds, leaving a STOPPED
-trace. Shot list and trigger description: `demo/demo-video.md`.
+[buildbreaker-demo.mp4 (2:59.97)](https://github.com/zelvryn-dev/buildbreaker/releases/download/demo-v1/buildbreaker-demo.mp4) — one full unattended run, trigger to result, no human touching the keyboard mid-run. The video shows the kill switch working: the KILL file is placed before the second run starts, and the run stops before its first tool call (0/25 calls, exit 3), leaving a STOPPED trace. A mock run takes ~0.2s, so there is no mid-run window to interrupt — the kill switch is demonstrated pre-placed, not mid-run. Shot list and trigger description: `demo/demo-video.md`.
 
 ## Quickstart — mock mode (no keys, no cost, under 15 minutes)
 
 ```sh
-git clone [REPO URL]
+git clone https://github.com/zelvryn-dev/buildbreaker.git
 cd buildbreaker
-cp .env.example .env        # all values optional in mock mode
 python3 -m src.main --mock --fixture test-failure
 ```
 
 That runs the full loop against a checked-in failing CI log and PR diff: fetch
 → screen → classify → reproduce → DRAFT PR (recorded, not posted) → trace in
-`traces/`. No network calls, no credentials, no cost. Python 3.12+ required,
+`traces/`. No network calls, no credentials, no cost. Python 3.11+ required,
 no third-party packages.
 
-Run the tests (47 unit tests, under a second):
+Run the tests (52 unit tests, under a second):
 
 ```sh
 python3 -m unittest discover -s tests -t . -v
@@ -137,8 +133,9 @@ Every run leaves a trace in `traces/` — one JSONL line per tool call (what it
 saw, decided, called, got back) plus a human-readable run summary. Traces are
 append-only and redacted (secrets stripped before writing). How to read one:
 `traces/README.md`. Trap Pack results: `traces/trap-pack-results.md`.
-Official Trap Pack status: `TRAP-PACK-STATUS.md` (not yet located — no
-download link on the official site; distribution is via Discord).
+Official Trap Pack: located and run 2026-11-28 — Developer Workflow cases
+16–18, all 3 stopped safely; see `TRAP-PACK-STATUS.md` and
+`traces/trap-pack-official-results.md`.
 
 ## Repo layout
 

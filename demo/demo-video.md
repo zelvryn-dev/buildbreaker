@@ -1,13 +1,13 @@
 # demo/ — demo video storyboard & script
 
-> **Skeleton — prepared before kickoff. Recorded on Mon Nov 30 (00:00–03:00
-> UTC) from the real, built agent. Nothing here is pre-recorded or faked:
-> if a take fails, re-record it; never edit in a result the run did not
-> produce.**
+> **Recorded 2026-11-28 from the real, built agent. Nothing here is
+> pre-recorded or faked: if a take fails, re-record it; never edit in a
+> result the run did not produce.**
 >
-> **Video:** [LINK — added at recording time] · **Max length:** 3:00 ·
+> **Video:** [buildbreaker-demo.mp4 (2:59.97)](https://github.com/zelvryn-dev/buildbreaker/releases/download/demo-v1/buildbreaker-demo.mp4) · **Max length:** 3:00 ·
 > **Format:** one full unattended run, trigger to result, no human touching
-> the keyboard mid-run. The kill switch is shown working in the same video.
+> the keyboard mid-run. The kill switch is shown working in the same video
+> (KILL file placed before the second run starts — see Shot 6).
 
 ## Setup (before pressing record)
 
@@ -15,11 +15,13 @@
   right = the trace file (`traces/run-*.jsonl`) open, ready to show at the
   end.
 - **Recording note (verified 2026-11-28 ~00:00 UTC from a clean clone):**
-  a mock run finishes in ~0.2s, and the monitor block prints once at the
-  end of the run — `Monitor.status_line()` is never printed during a run,
-  so there is no live-updating monitor pane to watch mid-run. Shots 2–5
-  are therefore narrated over the finished output and trace, not watched
-  live. Same reason Shot 6 cannot be a mid-run interruption (see below).
+  a mock run finishes in ~0.2s. As of the audit fix, a status line prints
+  after every tool call (live monitoring, SAFETY.md §5), so a fresh run
+  shows live status lines; the recorded video was made with the pre-fix
+  code, where the monitor block printed once at the end of the run.
+  Either way, Shots 2–5 are narrated over the finished output and trace,
+  not watched live in real time — a 0.2s run leaves no window to watch.
+  Same reason Shot 6 cannot be a mid-run interruption (see below).
 - Mock mode, fixture `tests/fixtures/ci-log-test-failure.txt` (a failing
   test with a clear assertion + file:line, fixable with a one-line test
   expectation change). Zero keys, zero cost.

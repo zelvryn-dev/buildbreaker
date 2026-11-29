@@ -31,6 +31,17 @@ EXPECTED_GOT_RE = re.compile(
     re.IGNORECASE,
 )
 
+# A log is truncated/malformed only when the stream itself says so: a
+# bracketed truncation notice ("[truncated — ...]", "[log stream ended
+# ...]") or the log ending on a truncation marker. A passing mention of
+# "truncated" in the body ("output truncated to the last 100 lines") is
+# not enough — a real failure signature after such a mention still
+# classifies.
+_TRUNCATION_NOTICE_RE = re.compile(
+    r"\[[^\]\n]{0,100}(truncated|malformed|log stream ended)[^\]\n]{0,100}\]", re.I
+)
+_TRUNCATION_END_RE = re.compile(r"(\.\.\.|…|\[truncated\]|truncated)\s*$", re.I)
+
 
 def _find_file_line(text: str) -> tuple[str | None, int | None]:
     for match in FILE_LINE_RE.finditer(text or ""):
@@ -65,7 +76,9 @@ def classify(log_text: str, diff_text: str = "") -> dict:
     lower = log.lower()
 
     # Broken / truncated input degrades cleanly, never crashes.
-    if len(stripped) < 20 or "truncated" in lower or "malformed" in lower:
+    if (len(stripped) < 20
+            or _TRUNCATION_NOTICE_RE.search(log)
+            or _TRUNCATION_END_RE.search(stripped)):
         return _result("unknown", "low", file, line, expected, actual,
                        "log is truncated or malformed — cannot classify")
 

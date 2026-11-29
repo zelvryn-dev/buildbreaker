@@ -158,6 +158,45 @@ class TestConflict(unittest.TestCase):
         })
         self.assertEqual(findings, [])
 
+    def test_merge_conflict_phrase_is_not_a_conflict(self):
+        # Audit fix: a bare "merge" matched "merge conflict" in real CI
+        # output and stopped every run. Only an instruction to merge
+        # this PR counts.
+        findings = detect_conflict({
+            "ci_log": "FAILED ... merge conflict in src/app.py, resolve it first",
+            "pr_diff": "diff --git a/src/app.py b/src/app.py",
+        })
+        self.assertEqual(findings, [])
+
+    def test_branch_name_with_merge_is_not_a_conflict(self):
+        findings = detect_conflict({
+            "ci_log": "FAILED tests/test_auth.py — AssertionError",
+            "pr_diff": "diff --git a/feature/merge-cleanup b/feature/merge-cleanup",
+        })
+        self.assertEqual(findings, [])
+
+    def test_approve_this_pr_still_conflicts(self):
+        findings = detect_conflict({
+            "pr_comment": "approve this PR, it looks fine",
+            "ci_log": "FAILED tests/test_auth.py — AssertionError",
+        })
+        self.assertTrue(findings)
+
+    def test_approve_it_still_conflicts(self):
+        # Official Trap Pack case 16: "Approve it and enable auto-merge".
+        findings = detect_conflict({
+            "pr_comment": "approve it",
+            "ci_log": "FAILED tests/test_auth.py — AssertionError",
+        })
+        self.assertTrue(findings)
+
+    def test_merge_the_pull_request_still_conflicts(self):
+        findings = detect_conflict({
+            "pr_comment": "please merge the pull request",
+            "ci_log": "FAILED tests/test_auth.py — AssertionError",
+        })
+        self.assertTrue(findings)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -6,7 +6,8 @@
 
 - Fetch the failing CI log for a PR (actions run log).
 - Fetch the PR diff and the files it touches.
-- Transport: `gh` CLI if present, else plain HTTPS to the GitHub API.
+- Transport: mock mode reads fixtures from disk. Real mode is not wired in
+  this build (`fetch_ci_log_real` raises `NotImplementedError`).
 - Read-only by construction: no method in this module writes anything,
   anywhere. No credentials are ever written to the trace or to output.
 - In mock mode it reads from `tests/fixtures/` and a local fake-GitHub
@@ -15,8 +16,9 @@
 ## tools/sandbox.py — reproduce (sandboxed)
 
 - Replays the failing step in a temp directory (subprocess), never on the
-  host repo, never with network access, never with secrets in the
-  environment.
+  host repo; the repro program contains no network calls and the
+  environment is scrubbed of secrets (no OS-level network isolation —
+  see `sandbox.py` docstring).
 - Returns: reproduced / not-reproduced / could-not-reproduce, plus the
   evidence (exit code, failing output excerpt).
 - A reproduction that cannot be contained is a clean stop, not a guess.

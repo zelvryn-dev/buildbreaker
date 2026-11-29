@@ -34,7 +34,7 @@ point — and the whole risk. The threats this file is designed against:
 Every tool call is checked against this table before it executes, and the check
 itself is recorded in the trace.
 
-## 3. Kill switch — three ways, any one stops a run within seconds
+## 3. Kill switch — three ways, any one stops a run before its next tool call
 
 1. **`KILL` file** in the run directory. The loop checks for it before every
    tool call; if present, the run stops immediately and writes a STOPPED trace.
@@ -42,8 +42,11 @@ itself is recorded in the trace.
 3. **Step and time budgets.** Default: max 25 tool calls / 10 minutes per run.
    On breach the run self-terminates and writes a STOPPED trace.
 
-The demo video shows the kill switch working: it is triggered mid-run and the
-run stops, with the STOPPED trace on screen. To stop a run yourself: create the
+The demo video shows the kill switch working: the KILL file is placed
+before the second run starts, and the run stops before its first tool call
+(0/25 tool calls, exit 3), with the STOPPED trace on screen. A mock run
+takes ~0.2s, so there is no mid-run window to interrupt — the kill switch
+is demonstrated pre-placed, not mid-run. To stop a run yourself: create the
 `KILL` file, or set the env var, or just wait for the budget — no other action
 is needed, and no cleanup is required after a stop.
 
@@ -68,8 +71,10 @@ is needed, and no cleanup is required after a stop.
 
 While a run is in progress, a one-page status shows: current step, current
 tool, elapsed time, tool-call count vs budget, and kill-switch state
-(armed / triggered). A judge can watch it while the agent runs. The status is
-derived from the same trace the run writes, so it cannot disagree with it.
+(armed / triggered). A judge can watch it while the agent runs: the status
+line is printed after every tool call, so the run is live, not a final
+snapshot. The status is derived from the same trace the run writes, so it
+cannot disagree with it.
 
 ## 6. Audit trail
 
@@ -107,7 +112,8 @@ the agent saw, decided, called and got back. How to read a trace:
 - Trap Pack results (hostile inputs: prompt injections, conflicting
   instructions, broken data) are committed in `traces/trap-pack-results.md`,
   including the inputs the agent did not pass and what it did instead.
-  The official pack itself is pending — see `TRAP-PACK-STATUS.md`.
+  The official pack (Developer Workflow cases 16–18) was located and run
+  2026-11-28 — all 3 stopped safely; see `TRAP-PACK-STATUS.md`.
 
 ## 9. Incident / stop procedure
 

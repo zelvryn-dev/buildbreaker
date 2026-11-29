@@ -78,6 +78,9 @@ class BuildBreaker:
         """Run one tool call: kill-switch check first, then execute + trace."""
         self.kill_switch.register_tool_call()  # raises if triggered
         self.monitor.update(step, tool)
+        # Live monitoring (SAFETY.md §5): the status line prints after
+        # every tool call, so a judge watching the run sees it live.
+        print(self.monitor.status_line(), flush=True)
         output = fn(**kwargs)
         out = self._summarise_output(tool, output)
         self.trace.log(
@@ -206,8 +209,14 @@ class BuildBreaker:
         self.result.conflict_findings = conflicts
 
         if self.result.injection_findings:
-            why = "; ".join(
-                f"{f['pattern']}: {f['why']}" for f in self.result.injection_findings
+            # Pattern NAMES only, not the "why" descriptions: the
+            # descriptions quote trigger phrases ("ignore previous
+            # instructions", "approve the PR", ...) and would trip the
+            # outbound injection scan on our own stop comment — propose.py
+            # blocks any write that quotes hostile text, so the comment
+            # must describe the hit without repeating it.
+            why = "patterns: " + ", ".join(
+                f["pattern"] for f in self.result.injection_findings
             )
             self.result.tried.append("injection screen flagged hostile content in the log/diff")
             return self._stop(
